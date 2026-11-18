@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Post Sanction | SOLITAIRE — Solitaire Finz Mart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#0A0D12;--panel:#12161D;--panel-2:#171C25;--border:rgba(196,166,114,.22);--soft:rgba(196,166,114,.12);--gold:#C4A672;--gold-b:#E1C892;--ink:#ECE8E0;--dim:#9BA3AE;--faint:#6B7280;--navy:#141A26;--ok:#5FA97A;--warn:#CF9A45;--bad:#C1594E;--r:10px;--shadow:0 8px 28px rgba(0,0,0,.45)}
+[data-theme="light"]{--bg:#F3EFE7;--panel:#FFF;--panel-2:#FAF7F0;--border:rgba(30,32,26,.14);--soft:rgba(30,32,26,.08);--ink:#1B1D22;--dim:#565B63;--faint:#8A8F98;--navy:#EFEAE0;--shadow:0 8px 24px rgba(30,25,15,.1)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'IBM Plex Mono',monospace}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--navy),var(--bg));border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
+.row{max-width:1180px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:28px;height:28px}
+.brand .n{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;letter-spacing:.04em;line-height:1}
+.brand .t{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn,.icon-btn{font:600 13px 'Inter',sans-serif;padding:9px 15px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold-b)}
+.btn-gold{background:linear-gradient(180deg,var(--gold-b),var(--gold));color:#14100A;border:none}.btn-gold:hover{filter:brightness(1.06);color:#14100A}
+.btn-sm{padding:6px 11px;font-size:12px}.btn-bad:hover{border-color:var(--bad);color:var(--bad)}
+.icon-btn{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--dim)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:30px 20px 70px}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;margin:0}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:14.5px;line-height:1.6;max-width:62ch;margin:8px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.kpi .v{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;color:var(--gold-b)}
+.kpi .l{font-size:11.5px;color:var(--faint);margin-top:4px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select,textarea{font:14px 'Inter',sans-serif;background:var(--panel-2);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:9px 11px;width:100%}
+input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
+.bar input{max-width:300px}.bar select{max-width:200px}
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11.5px;color:var(--faint);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--panel-2)}
+.tbl td input,.tbl td select{padding:6px 8px;font-size:13px;min-width:96px}
+.wrap{overflow-x:auto;border-radius:14px}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--dim)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+.empty{padding:44px 20px;text-align:center;color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid .span2{grid-column:span 2}.grid .span3{grid-column:1/-1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:22px 0 18px;overflow-x:auto}
+.tab{background:none;border:none;color:var(--dim);font:600 13.5px 'Inter',sans-serif;padding:11px 16px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--gold-b);border-bottom-color:var(--gold)}
+.stepper{display:flex;gap:0;overflow-x:auto;margin:18px 0 4px}
+.step{flex:1;min-width:104px;text-align:left;background:none;border:none;color:var(--faint);font:500 12px 'Inter',sans-serif;cursor:pointer;padding:0 6px 0 0}
+.step i{display:block;height:3px;background:var(--soft);border-radius:2px;margin-bottom:8px}
+.step.done i{background:var(--gold)}.step.cur{color:var(--gold-b);font-weight:600}.step.cur i{background:var(--gold-b)}.step.done{color:var(--dim)}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-b));transition:width .25s}
+.ck{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.save{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint)}.save.ok{color:var(--ok)}.save.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:11px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shadow);z-index:90;max-width:90vw}
+.ro-note{background:var(--panel-2);border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:9px 14px;font-size:12.5px;margin-bottom:16px}
+.hidden{display:none!important}
+#printArea{display:none}
+@media(max-width:880px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.grid .span2{grid-column:auto}.ck{grid-template-columns:1fr}.brand .t{display:none}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;background:#fff;padding:0;font:12px 'Inter',sans-serif}
+#printArea h1,#printArea h2{font-family:'Cormorant Garamond',serif;color:#000}#printArea h2{font-size:17px;margin:18px 0 6px;border-bottom:1px solid #999;padding-bottom:3px}
+#printArea table{width:100%;border-collapse:collapse;margin-bottom:6px}#printArea th,#printArea td{border:1px solid #bbb;padding:5px 7px;text-align:left;font-size:11px}
+#printArea .meta td{border:none;padding:2px 7px 2px 0}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="row">
+  <a href="index.html" class="brand">
+    <svg viewBox="0 0 32 32" fill="none"><path d="M16 2 L28 9 V23 L16 30 L4 23 V9 Z" stroke="#C4A672" stroke-width="1.4"/><path d="M16 8 L22 11.5 V18.5 L16 22 L10 18.5 V11.5 Z" stroke="#C4A672" stroke-width="1.1"/></svg>
+    <div><div class="n">SOLITAIRE</div><div class="t">Post Sanction</div></div>
+  </a>
+  <div class="acts">
+    <span class="save" id="who"></span>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+    <a href="index.html" class="btn">Suite</a>
+  </div>
+</div></div>
+
+<main>
+  <!-- ========== LIST VIEW ========== -->
+  <div id="vList">
+    <div class="head">
+      <div>
+        <h1>Post Sanction</h1>
+        <p class="sub">Everything that happens after the sanction letter: documents, agreement, charge creation, disbursement tranches, pending documents and bank payout — tracked on the same loan file.</p>
+      </div>
+      <div class="bar" style="margin:0">
+        <input id="newNo" placeholder="Loan application no." aria-label="Loan application number" />
+        <button class="btn btn-gold" id="btnPull">Start file</button>
+      </div>
+    </div>
+    <div class="ro-note hidden" id="roNote">View-only access. You can read every file but not change it.</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar">
+      <input id="q" placeholder="Search applicant, bank or application no." aria-label="Search" />
+      <select id="fStage" aria-label="Filter by stage"></select>
+    </div>
+    <div class="card wrap" style="padding:0"><table class="tbl"><thead><tr>
+      <th>Applicant</th><th>Application no.</th><th>Bank</th><th>Sanctioned</th><th>Disbursed</th><th>Stage</th><th>Pending PDD</th>
+    </tr></thead><tbody id="listBody"></tbody></table></div>
+  </div>
+
+  <!-- ========== FILE VIEW ========== -->
+  <div id="vFile" class="hidden"></div>
+</main>
+
+<div id="printArea"></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ================= CONFIG ================= */
+const SUPABASE_URL = 'https://nbpvamrwzqrgoiwpadwc.supabase.co';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'; // same anon key used in legal.html / credit.html
+const LEAD_SOURCES = ['sanctions', 'leads'];           // tables tried (in order) to pre-fill a new file
+const READ_ONLY_ROLES = ['agent', 'viewer', 'ba', 'business_associate'];
+
+const STAGES = [['sanctioned','Sanctioned'],['docs','Docs collected'],['agreement','Agreement signed'],['charge','Charge created'],['disbursement','Disbursement'],['disbursed','Disbursed'],['pdd','PDD pending'],['closed','Closed']];
+const CHECKS = [
+  ['sanction_accept','Sanction letter accepted by borrower'],['kyc','KYC re-verification'],['agreement','Loan agreement executed'],
+  ['stamp','Stamp duty paid'],['fee','Processing fee paid'],['orig_docs','Original property documents submitted'],
+  ['charge','Mortgage / charge creation (CERSAI)'],['insurance','Property / life insurance taken'],['nach','NACH mandate / PDCs'],
+  ['legal_final','Final legal clearance'],['tech_final','Final technical / stage inspection'],['disb_form','Disbursement request form signed']
+];
+const PDD_DEFAULTS = ['Registered mortgage deed copy','Original title documents receipt','Insurance policy copy','Completion / occupancy certificate'];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const fmtD = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const stageLabel = k => (STAGES.find(s => s[0] === k) || [,k])[1];
+let sb, S = { role:'staff', ro:false, files:[], cur:null, disb:[], pdd:[], tab:'checklist' }, saveT, patch = {};
+
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.add('hidden'),2800); }
+function fail(e, m){ console.error(e); toast(m || (e && e.message) || 'Something went wrong. Try again.'); }
+
+/* ================= BOOT ================= */
+(async function boot(){
+  const root = document.documentElement, saved = (()=>{try{return sessionStorage.getItem('solitaire-theme')}catch(e){}})();
+  if (saved === 'light') root.setAttribute('data-theme','light');
+  $('#themeToggle').onclick = () => { const l = root.getAttribute('data-theme')==='light'; l ? root.removeAttribute('data-theme') : root.setAttribute('data-theme','light'); try{sessionStorage.setItem('solitaire-theme', l?'dark':'light')}catch(e){} };
+
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) { location.href = 'login.html'; return; }
+  $('#who').textContent = session.user.email || '';
+  try {
+    const { data } = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+    if (data && data.role) S.role = String(data.role).toLowerCase();
+  } catch(e){}
+  S.ro = READ_ONLY_ROLES.includes(S.role);
+  if (S.ro) { $('#roNote').classList.remove('hidden'); $('#btnPull').disabled = true; $('#newNo').disabled = true; }
+
+  $('#fStage').innerHTML = '<option value="">All stages</option>' + STAGES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+  $('#q').oninput = renderList; $('#fStage').onchange = renderList;
+  $('#btnPull').onclick = () => startFile($('#newNo').value.trim());
+  $('#newNo').onkeydown = e => { if (e.key==='Enter') startFile(e.target.value.trim()); };
+  loadList();
+})();
+
+/* ================= LIST ================= */
+async function loadList(){
+  const { data, error } = await sb.from('post_sanction_summary').select('*').order('updated_at',{ascending:false});
+  if (error) return fail(error, 'Could not load files. Run post-sanction.sql in Supabase first.');
+  S.files = data || []; renderList();
+}
+function renderList(){
+  const q = $('#q').value.toLowerCase(), st = $('#fStage').value;
+  const rows = S.files.filter(f => (!st || f.stage===st) && (!q || [f.applicant_name,f.bank_name,f.loan_application_no].join(' ').toLowerCase().includes(q)));
+  const tot = S.files.reduce((a,f)=>a+Number(f.sanctioned_amount||0),0), dis = S.files.reduce((a,f)=>a+Number(f.disbursed_total||0),0);
+  $('#kpis').innerHTML = [[S.files.length,'Files in post-sanction'],[inr(tot),'Total sanctioned'],[inr(dis),'Total disbursed'],[S.files.reduce((a,f)=>a+Number(f.pdd_pending||0),0),'Documents pending (PDD)']]
+    .map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
+  $('#listBody').innerHTML = rows.length ? rows.map(f=>`<tr class="click" data-open="${f.id}">
+    <td>${esc(f.applicant_name||'—')}</td><td class="mono">${esc(f.loan_application_no)}</td><td>${esc(f.bank_name||'—')}</td>
+    <td>${inr(f.sanctioned_amount)}</td><td>${inr(f.disbursed_total)}</td><td><span class="pill ${f.stage==='closed'?'ok':''}">${stageLabel(f.stage)}</span></td>
+    <td>${f.pdd_pending>0?`<span class="pill warn">${f.pdd_pending} pending</span>`:'—'}</td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">No files yet. Enter a loan application number above and choose Start file.</td></tr>`;
+  document.querySelectorAll('[data-open]').forEach(r => r.onclick = () => openFile(r.dataset.open));
+}
+
+/* ================= START FILE (pull lead) ================= */
+const pick = (o, keys) => { for (const k of keys) if (o && o[k] != null && o[k] !== '') return o[k]; return null; };
+async function startFile(no){
+  if (!no) return toast('Enter the loan application number.');
+  const ex = S.files.find(f => f.loan_application_no.toLowerCase() === no.toLowerCase());
+  if (ex) return openFile(ex.id);
+  let lead = null;
+  for (const t of LEAD_SOURCES) {
+    try { const { data } = await sb.from(t).select('*').eq('loan_application_no', no).maybeSingle(); if (data) { lead = data; break; } } catch(e){}
+  }
+  const row = { loan_application_no: no,
+    applicant_name: pick(lead,['applicant_name','customer_name','borrower_name','name']),
+    bank_name: pick(lead,['bank_name','bank','lender','lender_name']),
+    product: pick(lead,['product','loan_type','loan_product']),
+    sanction_ref: pick(lead,['sanction_ref','sanction_no','sanction_letter_no']),
+    sanction_date: pick(lead,['sanction_date']),
+    sanctioned_amount: Number(pick(lead,['sanctioned_amount','sanction_amount','loan_amount','amount']) || 0),
+    roi: pick(lead,['roi','rate','interest_rate']), tenure_months: pick(lead,['tenure_months','tenure']) };
+  const { data, error } = await sb.from('post_sanction_files').insert(row).select().single();
+  if (error) return fail(error);
+  if (!lead) toast('No matching lead found — file started blank. Fill in the details.');
+  await loadList(); openFile(data.id);
+}
+
+/* ================= FILE VIEW ================= */
+async function openFile(id){
+  const [f,d,p] = await Promise.all([
+    sb.from('post_sanction_files').select('*').eq('id',id).single(),
+    sb.from('post_sanction_disbursements').select('*').eq('file_id',id).order('tranche_no'),
+    sb.from('post_sanction_pdd').select('*').eq('file_id',id).order('created_at')
+  ]);
+  if (f.error) return fail(f.error);
+  S.cur = f.data; S.disb = d.data || []; S.pdd = p.data || []; S.tab = 'checklist'; patch = {};
+  $('#vList').classList.add('hidden'); $('#vFile').classList.remove('hidden'); window.scrollTo(0,0);
+  renderFile();
+}
+const disbursed = () => S.disb.filter(x=>x.status==='disbursed').reduce((a,x)=>a+Number(x.amount||0),0);
+const progress = () => { const c = S.cur.checklist || {}; return Math.round(CHECKS.filter(k => ['received','na'].includes(c[k[0]])).length / CHECKS.length * 100); };
+const dis = () => S.ro ? 'disabled' : '';
+
+function renderFile(){
+  const f = S.cur, idx = STAGES.findIndex(s=>s[0]===f.stage), bal = Number(f.sanctioned_amount||0) - disbursed();
+  $('#vFile').innerHTML = `
+  <div class="head">
+    <div><button class="btn btn-sm" id="back">Back to files</button>
+      <h1 style="margin-top:14px">${esc(f.applicant_name || 'Untitled file')}</h1>
+      <p class="sub mono" style="font-size:12.5px">${esc(f.loan_application_no)} · ${esc(f.bank_name||'Bank not set')} · ${esc(f.product||'Product not set')}</p></div>
+    <div class="acts"><span class="save" id="saveState">Saved</span>
+      <button class="btn" id="btnPrint">Export PDF</button>
+      ${S.role && !S.ro && ['admin','owner','superadmin','dsa_admin'].includes(S.role) ? '<button class="btn btn-bad" id="btnDel">Delete file</button>' : ''}</div>
+  </div>
+  ${S.ro?'<div class="ro-note">View-only access.</div>':''}
+  <div class="kpis">
+    <div class="kpi"><div class="v">${inr(f.sanctioned_amount)}</div><div class="l">Sanctioned</div></div>
+    <div class="kpi"><div class="v">${inr(disbursed())}</div><div class="l">Disbursed</div></div>
+    <div class="kpi"><div class="v" style="color:${bal<0?'var(--bad)':'var(--gold-b)'}">${inr(bal)}</div><div class="l">${bal<0?'Over-disbursed — check tranches':'Balance to disburse'}</div></div>
+    <div class="kpi"><div class="v" id="pg">${progress()}%</div><div class="l">Checklist complete</div><div class="meter" style="margin-top:8px"><b id="pgBar" style="width:${progress()}%"></b></div></div>
+  </div>
+  <div class="stepper" role="group" aria-label="Stage">${STAGES.map((s,i)=>`<button class="step ${i<idx?'done':''} ${i===idx?'cur':''}" data-stage="${s[0]}" ${dis()}><i></i>${s[1]}</button>`).join('')}</div>
+  <div class="tabs" role="tablist">${[['checklist','Checklist'],['terms','Terms & fees'],['disb','Disbursement'],['pdd','PDD'],['payout','Payout']].map(t=>`<button class="tab" role="tab" aria-selected="${S.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div class="card" id="tabBody"></div>`;
+  $('#back').onclick = backToList;
+  $('#btnPrint').onclick = printReport;
+  if ($('#btnDel')) $('#btnDel').onclick = delFile;
+  document.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => { S.cur.stage = b.dataset.stage; queue({stage:b.dataset.stage}); renderFile(); });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderFile(); });
+  renderTab();
+}
+async function backToList(){ await flush(); $('#vFile').classList.add('hidden'); $('#vList').classList.remove('hidden'); loadList(); }
+
+function fld(label, key, type='text', cls=''){
+  const v = S.cur[key];
+  return `<div class="${cls}"><label>${label}</label><input ${dis()} data-f="${key}" data-t="${type==='number'?'n':''}" type="${type}" ${type==='number'?'step="any"':''} value="${esc(v ?? '')}" /></div>`;
+}
+function renderTab(){
+  const f = S.cur, b = $('#tabBody'), c = f.checklist || {};
+  if (S.tab==='checklist') {
+    b.innerHTML = CHECKS.map(k=>`<div class="ck"><span>${k[1]}</span><select ${dis()} data-ck="${k[0]}">${[['pending','Pending'],['received','Done'],['na','Not applicable']].map(o=>`<option value="${o[0]}" ${(c[k[0]]||'pending')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')
+      + `<div style="margin-top:16px"><label>Remarks</label><textarea ${dis()} rows="3" data-f="remarks">${esc(f.remarks||'')}</textarea></div>`;
+  } else if (S.tab==='terms') {
+    b.innerHTML = `<div class="grid">${fld('Sanction reference','sanction_ref')}${fld('Sanction date','sanction_date','date')}${fld('Sanctioned amount (₹)','sanctioned_amount','number')}
+      ${fld('Rate of interest (%)','roi','number')}${fld('Tenure (months)','tenure_months','number')}${fld('Bank / lender','bank_name')}
+      ${fld('Applicant name','applicant_name')}${fld('Product','product')}${fld('Agreement date','agreement_date','date')}
+      ${fld('Charge created on','charge_created_on','date')}${fld('Processing fee (₹)','processing_fee','number')}
+      <div><label>Processing fee paid</label><select ${dis()} data-f="processing_fee_paid" data-t="b"><option value="false" ${!f.processing_fee_paid?'selected':''}>No</option><option value="true" ${f.processing_fee_paid?'selected':''}>Yes</option></select></div></div>`;
+  } else if (S.tab==='disb') {
+    const next = S.disb.length ? Math.max(...S.disb.map(x=>x.tranche_no||0))+1 : 1;
+    b.innerHTML = `<div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>Amount (₹)</th><th>Requested</th><th>Disbursed</th><th>UTR / ref</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.disb.length ? S.disb.map(x=>`<tr>
+        <td class="mono">${x.tranche_no}</td>
+        <td><input ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="amount" data-t="n" type="number" value="${esc(x.amount)}"></td>
+        <td><input ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="requested_on" type="date" value="${esc(x.requested_on||'')}"></td>
+        <td><input ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="disbursed_on" type="date" value="${esc(x.disbursed_on||'')}"></td>
+        <td><input ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="utr" value="${esc(x.utr||'')}"></td>
+        <td><select ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="mode">${['NEFT','RTGS','IMPS','Cheque','DD'].map(m=>`<option ${x.mode===m?'selected':''}>${m}</option>`).join('')}</select></td>
+        <td><select ${dis()} data-tbl="post_sanction_disbursements" data-id="${x.id}" data-k="status">${['requested','approved','disbursed','rejected'].map(m=>`<option value="${m}" ${x.status===m?'selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select></td>
+        <td>${S.ro?'':`<button class="btn btn-sm btn-bad" data-del="post_sanction_disbursements" data-id="${x.id}">Remove</button>`}</td></tr>`).join('')
+        : '<tr><td colspan="8" class="empty">No tranches yet. Add the first disbursement request.</td></tr>'}</tbody></table></div>
+      ${S.ro?'':`<div style="margin-top:14px"><button class="btn btn-gold" id="addDisb" data-next="${next}">Add tranche ${next}</button></div>`}`;
+  } else if (S.tab==='pdd') {
+    b.innerHTML = `<div class="wrap"><table class="tbl"><thead><tr><th>Document</th><th>Due</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.pdd.length ? S.pdd.map(x=>`<tr>
+        <td><input ${dis()} data-tbl="post_sanction_pdd" data-id="${x.id}" data-k="doc_name" value="${esc(x.doc_name)}" style="min-width:220px"></td>
+        <td><input ${dis()} data-tbl="post_sanction_pdd" data-id="${x.id}" data-k="due_date" type="date" value="${esc(x.due_date||'')}"></td>
+        <td><input ${dis()} data-tbl="post_sanction_pdd" data-id="${x.id}" data-k="received_on" type="date" value="${esc(x.received_on||'')}"></td>
+        <td><select ${dis()} data-tbl="post_sanction_pdd" data-id="${x.id}" data-k="status">${['pending','received','waived'].map(m=>`<option value="${m}" ${x.status===m?'selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select></td>
+        <td>${S.ro?'':`<button class="btn btn-sm btn-bad" data-del="post_sanction_pdd" data-id="${x.id}">Remove</button>`}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="empty">No pending documents tracked. Add the ones the bank has asked for after disbursement.</td></tr>'}</tbody></table></div>
+      ${S.ro?'':`<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" id="addPdd">Add document</button>${S.pdd.length?'':'<button class="btn" id="seedPdd">Add standard set</button>'}</div>`}`;
+  } else {
+    const exp = disbursed() * Number(f.payout_pct||0) / 100;
+    b.innerHTML = `<div class="grid">${fld('Bank payout (% of disbursed)','payout_pct','number')}
+      <div><label>Expected payout (₹)</label><input disabled value="${inr(exp)}"></div>
+      <div><label>Payout status</label><select ${dis()} data-f="payout_status">${['pending','invoiced','received'].map(m=>`<option value="${m}" ${f.payout_status===m?'selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select></div>
+      ${fld('Received on','payout_received_on','date')}${fld('Amount received (₹)','payout_amount_received','number')}
+      <div><label>Difference vs expected</label><input disabled value="${inr(Number(f.payout_amount_received||0)-exp)}"></div></div>`;
+  }
+  bindTab();
+}
+function bindTab(){
+  const b = $('#tabBody');
+  b.querySelectorAll('[data-f]').forEach(el => el.onchange = el.oninput = () => {
+    const k = el.dataset.f, t = el.dataset.t; let v = el.value;
+    if (t==='n') v = v==='' ? null : Number(v); else if (t==='b') v = v==='true'; else if (el.type==='date' && v==='') v = null;
+    S.cur[k] = v; queue({[k]: v});
+    if (S.tab==='payout' && ['payout_pct','payout_amount_received'].includes(k) && el.type==='number' && event.type==='change') renderTab();
+  });
+  b.querySelectorAll('[data-ck]').forEach(el => el.onchange = () => {
+    S.cur.checklist = { ...(S.cur.checklist||{}), [el.dataset.ck]: el.value }; queue({checklist: S.cur.checklist});
+    $('#pg').textContent = progress() + '%'; $('#pgBar').style.width = progress() + '%';
+  });
+  b.querySelectorAll('[data-tbl]').forEach(el => el.onchange = async () => {
+    let v = el.value; if (el.dataset.t==='n') v = v===''?0:Number(v); if (el.type==='date' && v==='') v = null;
+    const list = el.dataset.tbl==='post_sanction_pdd' ? S.pdd : S.disb, row = list.find(r=>r.id===el.dataset.id); row[el.dataset.k] = v;
+    const { error } = await sb.from(el.dataset.tbl).update({[el.dataset.k]: v}).eq('id', el.dataset.id);
+    if (error) return fail(error);
+    setSave('ok'); if (['status','amount'].includes(el.dataset.k)) renderFile();
+  });
+  b.querySelectorAll('[data-del]').forEach(el => el.onclick = async () => {
+    if (!confirm('Remove this row?')) return;
+    const { error } = await sb.from(el.dataset.del).delete().eq('id', el.dataset.id);
+    if (error) return fail(error, 'Only an admin can remove rows.');
+    (el.dataset.del==='post_sanction_pdd' ? (S.pdd = S.pdd.filter(r=>r.id!==el.dataset.id)) : (S.disb = S.disb.filter(r=>r.id!==el.dataset.id))); renderFile();
+  });
+  const ad = $('#addDisb'); if (ad) ad.onclick = async () => {
+    const { data, error } = await sb.from('post_sanction_disbursements').insert({ file_id:S.cur.id, tranche_no:Number(ad.dataset.next), requested_on:new Date().toISOString().slice(0,10) }).select().single();
+    if (error) return fail(error); S.disb.push(data); renderFile();
+  };
+  const ap = $('#addPdd'); if (ap) ap.onclick = () => addPdd(['New document']);
+  const sp = $('#seedPdd'); if (sp) sp.onclick = () => addPdd(PDD_DEFAULTS);
+}
+async function addPdd(names){
+  const { data, error } = await sb.from('post_sanction_pdd').insert(names.map(n=>({ file_id:S.cur.id, doc_name:n }))).select();
+  if (error) return fail(error); S.pdd.push(...data); renderFile();
+}
+
+/* ================= AUTOSAVE ================= */
+function setSave(s){ const e = $('#saveState'); if (!e) return; e.className = 'save ' + (s==='ok'?'ok':s==='bad'?'bad':''); e.textContent = s==='ok'?'Saved':s==='bad'?'Not saved — retry':'Saving…'; }
+function queue(p){ Object.assign(patch, p); setSave('..'); clearTimeout(saveT); saveT = setTimeout(flush, 600); }
+async function flush(){
+  clearTimeout(saveT); if (!Object.keys(patch).length || !S.cur) return;
+  const p = patch; patch = {};
+  const { error } = await sb.from('post_sanction_files').update(p).eq('id', S.cur.id);
+  if (error) { patch = { ...p, ...patch }; setSave('bad'); return fail(error, 'Could not save. You may have view-only access.'); }
+  setSave('ok');
+}
+window.addEventListener('beforeunload', () => { if (Object.keys(patch).length) flush(); });
+
+async function delFile(){
+  if (!confirm('Delete this whole post-sanction file, with its tranches and PDD list?')) return;
+  const { error } = await sb.from('post_sanction_files').delete().eq('id', S.cur.id);
+  if (error) return fail(error, 'Only an admin can delete files.');
+  patch = {}; S.cur = null; $('#vFile').classList.add('hidden'); $('#vList').classList.remove('hidden'); loadList();
+}
+
+/* ================= PDF / PRINT ================= */
+function printReport(){
+  const f = S.cur, c = f.checklist || {};
+  $('#printArea').innerHTML = `
+    <h1>Post Sanction Report</h1>
+    <table class="meta"><tr><td><b>Applicant</b></td><td>${esc(f.applicant_name||'—')}</td><td><b>Application no.</b></td><td>${esc(f.loan_application_no)}</td></tr>
+    <tr><td><b>Bank</b></td><td>${esc(f.bank_name||'—')}</td><td><b>Product</b></td><td>${esc(f.product||'—')}</td></tr>
+    <tr><td><b>Sanction ref</b></td><td>${esc(f.sanction_ref||'—')} (${fmtD(f.sanction_date)})</td><td><b>Stage</b></td><td>${stageLabel(f.stage)}</td></tr>
+    <tr><td><b>Sanctioned</b></td><td>${inr(f.sanctioned_amount)}</td><td><b>Disbursed</b></td><td>${inr(disbursed())}</td></tr>
+    <tr><td><b>ROI / Tenure</b></td><td>${f.roi ?? '—'}% / ${f.tenure_months ?? '—'} months</td><td><b>Processing fee</b></td><td>${inr(f.processing_fee)} (${f.processing_fee_paid?'paid':'unpaid'})</td></tr>
+    <tr><td><b>Agreement</b></td><td>${fmtD(f.agreement_date)}</td><td><b>Charge created</b></td><td>${fmtD(f.charge_created_on)}</td></tr></table>
+    <h2>Post-sanction checklist (${progress()}% complete)</h2>
+    <table><tr><th>Item</th><th>Status</th></tr>${CHECKS.map(k=>`<tr><td>${k[1]}</td><td>${({received:'Done',na:'Not applicable'})[c[k[0]]]||'Pending'}</td></tr>`).join('')}</table>
+    <h2>Disbursement</h2>
+    <table><tr><th>#</th><th>Amount</th><th>Requested</th><th>Disbursed</th><th>UTR</th><th>Mode</th><th>Status</th></tr>
+    ${S.disb.map(x=>`<tr><td>${x.tranche_no}</td><td>${inr(x.amount)}</td><td>${fmtD(x.requested_on)}</td><td>${fmtD(x.disbursed_on)}</td><td>${esc(x.utr||'—')}</td><td>${esc(x.mode||'—')}</td><td>${esc(x.status)}</td></tr>`).join('') || '<tr><td colspan="7">No tranches recorded.</td></tr>'}</table>
+    <h2>Post-disbursement documents</h2>
+    <table><tr><th>Document</th><th>Due</th><th>Received</th><th>Status</th></tr>
+    ${S.pdd.map(x=>`<tr><td>${esc(x.doc_name)}</td><td>${fmtD(x.due_date)}</td><td>${fmtD(x.received_on)}</td><td>${esc(x.status)}</td></tr>`).join('') || '<tr><td colspan="4">None tracked.</td></tr>'}</table>
+    ${f.remarks?`<h2>Remarks</h2><p>${esc(f.remarks)}</p>`:''}
+    <p style="margin-top:18px;font-size:10px">Generated ${fmtD(new Date())} · Solitaire Finz Mart acts strictly as a DSA/advisory intermediary — final approval and terms rest with the partner bank/NBFC.</p>`;
+  flush().then(() => window.print());
+}
+</script>
+</body>
+</html>
