@@ -1649,6 +1649,23 @@
                 text-align: center;
             }
         }
+
+        /* ===== AI AUTO DRAFT ===== */
+        .ad-btn { flex: 0 0 auto; color: var(--gold); border-color: var(--gold); background: transparent; padding-left: 14px; padding-right: 14px; }
+        .ad-btn:disabled { opacity: .6; cursor: wait; }
+        .ad-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 12px; }
+        .ad-box { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 18px; }
+        .ad-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--gold); margin: 0 0 2px; }
+        .ad-sub { font-size: 12px; color: var(--ink-dim); margin-bottom: 14px; line-height: 1.5; }
+        .ad-warn { background: var(--warn-bg); border: 1px solid rgba(207,154,69,.4); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px; }
+        .ad-warn ul { margin: 4px 0 0 18px; padding: 0; }
+        .ad-field { margin-bottom: 14px; }
+        .ad-field label { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 6px; }
+        .ad-field label .ad-rep { color: var(--warn); text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+        .ad-field textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: 13px/1.55 'Inter', sans-serif; }
+        .ad-field textarea:focus { outline: 2px solid var(--gold); }
+        .ad-foot { font-size: 11px; color: var(--ink-faint); margin: 2px 0 12px; line-height: 1.5; }
+        .ad-actions { display: flex; gap: 8px; }
     </style>
 </head>
 
@@ -2793,6 +2810,191 @@
                 toast('Pulled lead #' + lead.id + ' → ' + appNo);
             }
             renderAll();
+        };
+
+
+        // =============================================================
+        // AI AUTO DRAFT  (calls the `ai-draft` Supabase Edge Function)
+        // Drafts the narrative fields from the data already entered,
+        // lets the user review/edit, then applies and saves to cloud.
+        // =============================================================
+        const AUTODRAFT = {
+            reportType: 'legal',
+            targets: ['riskFactors', 'titleDefects', 'conditions', 'remarks', 'conclusion'],
+            needsKey: 'recommendation',
+            needsLabel: 'Overall Recommendation'
+        };
+        const AD_SKIP_TYPES = ['photos', 'gps', 'signature', 'seal', 'readonly', 'riskchips'];
+        let _adBusy = false;
+
+        function adToast(msg, ms) {
+            toast(msg);
+            const t = document.getElementById('toast');
+            clearTimeout(t._tm);
+            t._tm = setTimeout(() => t.classList.remove('show'), ms || 4500);
+        }
+
+        function adBuildPayload() {
+            if (typeof recomputeCalcFields === 'function') recomputeCalcFields();
+            const out = {};
+            schema.forEach(sec => {
+                if (sec.type === 'verify') {
+                    out[sec.title] = sec.items.map((label, i) => {
+                        const v = state.data['verify_' + i] || {};
+                        const st = { verified: 'Verified', not: 'Not Verified', issues: 'Issues Found' }[v.status] || 'Pending';
+                        return label + ': ' + st + (v.status === 'issues' && v.remarks ? ' — ' + v.remarks : '');
+                    });
+                    return;
+                }
+                const sect = {};
+                (sec.fields || []).forEach(f => {
+                    if (AD_SKIP_TYPES.includes(f.type) || AUTODRAFT.targets.includes(f.key)) return;
+                    const v = state.data[f.key];
+                    if (f.type === 'titlechain') {
+                        const rows = (Array.isArray(v) ? v : []).map(e => {
+                            const row = {};
+                            Object.keys(e || {}).forEach(k => { if (e[k] !== '' && e[k] != null) row[k] = e[k]; });
+                            return row;
+                        }).filter(r => Object.keys(r).length);
+                        if (rows.length) sect[f.label] = rows;
+                        return;
+                    }
+                    if (v === undefined || v === null || v === '') return;
+                    sect[f.label] = String(v);
+                });
+                if (Object.keys(sect).length) out[sec.title] = sect;
+            });
+            if (state.data.riskLevel) out['Risk Level (selected by evaluator)'] = state.data.riskLevel;
+            return out;
+        }
+
+        async function autoDraft() {
+            if (_adBusy) return;
+            if (isReadOnly()) { toast('This report is locked'); return; }
+            if (!sb) { adToast('Cloud unavailable — cannot draft'); return; }
+            if (!(state.data.loanAppNo || '').trim()) { adToast('Enter the Loan Application Number first'); return; }
+            if (!state.data[AUTODRAFT.needsKey]) {
+                adToast('Select the ' + AUTODRAFT.needsLabel + ' first — the AI writes text to match your decision');
+                return;
+            }
+            const btn = document.getElementById('autoDraftBtn');
+            _adBusy = true;
+            if (btn) { btn.disabled = true; btn.textContent = '✨ Drafting…'; }
+            try {
+                const existing = {};
+                AUTODRAFT.targets.forEach(k => { if ((state.data[k] || '').toString().trim()) existing[k] = state.data[k]; });
+                const call = sb.functions.invoke('ai-draft', {
+                    body: {
+                        reportType: AUTODRAFT.reportType,
+                        payload: adBuildPayload(),
+                        existing: existing,
+                        targets: AUTODRAFT.targets
+                    }
+                });
+                const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Timed out — please try again')), 60000));
+                const { data, error } = await Promise.race([call, timeout]);
+                if (error) {
+                    let msg = error.message;
+                    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+                    throw new Error(msg);
+                }
+                if (!data || !data.drafts || !Object.keys(data.drafts).length) throw new Error('AI returned no draft');
+                adShowModal(data.drafts, data.warnings || []);
+            } catch (err) {
+                console.error('Auto draft error:', err);
+                adToast('Auto draft failed: ' + err.message);
+            } finally {
+                _adBusy = false;
+                renderActionBar();
+            }
+        }
+
+        function adCloseModal() {
+            const o = document.getElementById('adOverlay');
+            if (o) o.remove();
+        }
+
+        function adShowModal(drafts, warnings) {
+            adCloseModal();
+            const labels = {};
+            schema.forEach(s => (s.fields || []).forEach(f => { labels[f.key] = f.label; }));
+
+            const ov = document.createElement('div');
+            ov.className = 'ad-overlay';
+            ov.id = 'adOverlay';
+            const box = document.createElement('div');
+            box.className = 'ad-box';
+            box.innerHTML = '<div class="ad-title">AI Draft — review before saving</div>' +
+                '<div class="ad-sub">Edit anything below. Nothing is saved until you tap Apply &amp; Save.</div>';
+
+            if (warnings.length) {
+                const w = document.createElement('div');
+                w.className = 'ad-warn';
+                w.innerHTML = '<strong>Check these points</strong><ul>' +
+                    warnings.map(x => '<li>' + escapeHTML(x) + '</li>').join('') + '</ul>';
+                box.appendChild(w);
+            }
+
+            AUTODRAFT.targets.forEach(k => {
+                if (!drafts[k]) return;
+                const had = (state.data[k] || '').toString().trim();
+                const wrap = document.createElement('div');
+                wrap.className = 'ad-field';
+                wrap.innerHTML = '<label>' + escapeHTML(labels[k] || k) +
+                    (had ? '<span class="ad-rep">replaces existing text</span>' : '') + '</label>';
+                const ta = document.createElement('textarea');
+                ta.dataset.adkey = k;
+                ta.value = drafts[k];
+                wrap.appendChild(ta);
+                box.appendChild(wrap);
+            });
+
+            const foot = document.createElement('div');
+            foot.className = 'ad-foot';
+            foot.textContent = 'AI-written draft. You are responsible for the content — verify every fact against the documents before submitting.';
+            box.appendChild(foot);
+
+            const acts = document.createElement('div');
+            acts.className = 'ad-actions';
+            acts.innerHTML = '<button class="btn btn-ghost" id="adCancel">Cancel</button>' +
+                '<button class="btn btn-ghost" id="adRegen">Redraft</button>' +
+                '<button class="btn btn-gold" id="adApply">Apply &amp; Save</button>';
+            box.appendChild(acts);
+
+            ov.appendChild(box);
+            document.body.appendChild(ov);
+            document.getElementById('adCancel').onclick = adCloseModal;
+            document.getElementById('adRegen').onclick = () => { adCloseModal(); autoDraft(); };
+            document.getElementById('adApply').onclick = adApply;
+        }
+
+        async function adApply() {
+            let firstKey = null;
+            document.querySelectorAll('#adOverlay textarea[data-adkey]').forEach(ta => {
+                const v = ta.value.trim();
+                if (v) {
+                    state.data[ta.dataset.adkey] = v;
+                    if (!firstKey) firstKey = ta.dataset.adkey;
+                }
+            });
+            adCloseModal();
+            const sec = schema.find(s => (s.fields || []).some(f => f.key === firstKey));
+            if (sec) state.openSection = sec.id;
+            renderAll();
+            const ok = await syncReportToCloud(true);
+            toast(ok ? 'AI draft applied & saved' : 'Draft applied — cloud save failed, tap Save Draft');
+        }
+
+        // Add the Auto Draft button to the action bar (only when the report is editable)
+        const _adOrigRenderActionBar = renderActionBar;
+        renderActionBar = function () {
+            _adOrigRenderActionBar();
+            if (isReadOnly()) return;
+            const bar = document.getElementById('actionBar');
+            const first = bar && bar.querySelector('.btn');
+            if (!first) return;
+            first.insertAdjacentHTML('beforebegin',
+                '<button class="btn ad-btn" id="autoDraftBtn" onclick="autoDraft()">✨ Auto Draft</button>');
         };
 
         initReport();
