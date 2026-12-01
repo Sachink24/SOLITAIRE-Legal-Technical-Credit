@@ -1678,14 +1678,7 @@
         };
 
         // ---------- Sample / dummy prefill data ----------
-        const dummyLead = {
-            loanAppNo: 'LN-2026-00842',
-            borrowers: 'Rajesh Kumar Sharma, Sunita R. Sharma (Co-Applicant)',
-            propertyAddress: 'Flat No. 402, Sai Krupa CHS, Anjur Phata Road, Bhiwandi, Thane 421302',
-            reportDate: new Date().toISOString().slice(0, 10),
-            valuerName: 'A. D. Kulkarni',
-            valuerId: 'STFM-VAL-0117'
-        };
+        // (sample/dummy lead data removed — forms now fill from the real lead)
 
         // -------------------------------------------------------------
         // SUPABASE CLOUD SYNC  (client shared via supabase-config.js)
@@ -1968,12 +1961,7 @@
                 loaded = await loadReportFromCloud(appParam.trim());
             }
             if (!loaded) {
-                schema.forEach(sec => {
-                    (sec.fields || []).forEach(f => {
-                        if (f.prefill && dummyLead[f.key] && !state.data[f.key]) state.data[f.key] = dummyLead[f.key];
-                    });
-                });
-                if (appParam) state.data.loanAppNo = appParam.trim();
+                await adAutoPopulate(appParam, params.get('lead'));
             }
             schema.find(s => s.id === 'sec3').items.forEach((label, i) => {
                 if (!state.data['verify_' + i]) state.data['verify_' + i] = { status: 'pending', remarks: '' };
@@ -2674,20 +2662,146 @@
             if (!lead) { toast('Lead not found'); return; }
 
             const appNo = window.SolitaireDB.loanAppNoForLead(lead);
+            // loadReportFromCloud fills `state` itself and returns true/false (not the row)
             const existing = await loadReportFromCloud(appNo);
             if (existing) {
-                state.status = existing.status || 'draft';
-                state.data = existing.data || {};
-                state.gps = existing.gps || null;
-                toast('Loaded existing ' + appNo + ' draft for this lead');
+                if (!state.data.__leadId) state.data.__leadId = lead.id;
+                adLeadCache = lead;
+                toast('Loaded existing ' + appNo + ' report for this lead');
             } else {
-                const mapped = window.SolitaireDB.mapLeadToReportData(lead);
-                state.data = Object.assign({}, state.data, mapped);
+                adApplyLead(lead, appNo);
+                await adFillOfficer();
                 toast('Pulled lead #' + lead.id + ' → ' + appNo);
             }
             renderAll();
         };
 
+
+        // =============================================================
+        // LEAD AUTO-POPULATE
+        // Fills the form from the real lead (no sample data). Works from
+        //   ?lead=1030            -> opens the saved report if one exists, else fills from the lead
+        //   ?app=LN-...           -> opens the saved report, else finds the lead and fills from it
+        // and from the Pull Lead button.
+        // =============================================================
+        let adLeadCache = null;
+
+        function adNum(v) {
+            if (typeof v === 'number') return isFinite(v) ? v : null;
+            if (typeof v === 'string') {
+                const t = v.replace(/[₹,\s]/g, '');
+                if (t !== '' && !isNaN(Number(t))) return Number(t);
+            }
+            return null;
+        }
+        function adField(key) {
+            for (const s of schema) {
+                const f = (s.fields || []).find(x => x.key === key);
+                if (f) return f;
+            }
+            return null;
+        }
+        // Set a field only if it exists in THIS report, is empty, and the value fits the field type.
+        function adSet(key, val) {
+            if (val === undefined || val === null || val === '') return;
+            const cur = state.data[key];
+            if (cur !== undefined && cur !== null && String(cur).trim() !== '') return;
+            const f = adField(key);
+            if (!f) return;
+            if (f.type === 'select') {
+                const m = (f.options || []).find(o => String(o).toLowerCase() === String(val).toLowerCase());
+                if (m) state.data[key] = m;
+                return;
+            }
+            if (f.type === 'number') {
+                const n = adNum(val);
+                if (n !== null) state.data[key] = n;
+                return;
+            }
+            state.data[key] = String(val);
+        }
+
+        function adApplyLead(lead, appNo) {
+            adLeadCache = lead;
+            let mapped = {};
+            try { mapped = window.SolitaireDB.mapLeadToReportData(lead) || {}; } catch (e) { console.error(e); }
+            Object.keys(mapped).forEach(k => {
+                if (mapped[k] !== undefined && mapped[k] !== null && mapped[k] !== '') state.data[k] = mapped[k];
+            });
+            state.data.__leadId = lead.id;
+            if (appNo) state.data.loanAppNo = appNo;
+
+            const b = lead.borrower || {}, p = lead.property || {};
+            const co = (Array.isArray(lead.co_applicants) ? lead.co_applicants : []).map(c => c && c.name).filter(Boolean);
+            const names = [b.name].concat(co.map(n => n + ' (Co-Applicant)')).filter(Boolean).join(', ');
+            const addr = [p.address, p.city, p.state, p.pincode].filter(Boolean).join(', ');
+
+            adSet('reportDate', new Date().toISOString().slice(0, 10));
+            adSet('borrowers', names);
+            adSet('propertyAddress', addr);
+            adSet('loanType', lead.loan_type);
+            // Technical
+            adSet('propType', p.type);
+            adSet('landArea', p.landArea);
+            adSet('builtArea', p.builtArea);
+            adSet('carpetArea', p.carpetArea);
+            adSet('propAge', p.age);
+            // Credit
+            adSet('requestedLoanAmount', lead.loan_amount);
+            adSet('cibilScore', b.cibilScore);
+            adSet('employmentType', b.employment);
+            if (lead.loan_type !== 'Business Loan') adSet('netMonthlyIncome', b.income); // for business loans income = turnover
+            adSet('sanctionedLoanAmount', lead.credit_loan_amount);
+            adSet('tenureMonths', lead.credit_term_months);
+            adSet('roi', lead.credit_roi);
+        }
+
+        // Officer name comes from the logged-in user's profile (replaces the old hard-coded sample name).
+        async function adFillOfficer() {
+            const key = ({ legal: 'advocateName', technical: 'valuerName', credit: 'creditOfficerName' })[AUTODRAFT.reportType];
+            if (!key || !sb || (state.data[key] || '').toString().trim()) return;
+            try {
+                const { data: u } = await sb.auth.getUser();
+                const uid = u && u.user && u.user.id;
+                if (!uid) return;
+                const { data: row } = await sb.from('users').select('name').eq('auth_user_id', uid).maybeSingle();
+                if (row && row.name) state.data[key] = row.name;
+            } catch (e) { console.error('officer lookup failed', e); }
+        }
+
+        async function adAutoPopulate(appParam, leadParam) {
+            const app = (appParam || '').trim();
+            const lp = (leadParam || '').trim();
+            state.data.reportDate = state.data.reportDate || new Date().toISOString().slice(0, 10);
+            if (app) state.data.loanAppNo = app;
+            const db = window.SolitaireDB;
+            if (db && sb) {
+                let lead = null;
+                try {
+                    if (/^\d+$/.test(lp)) {
+                        lead = await db.getLeadById(lp);
+                    } else if (app) {
+                        // find the lead behind this application number (verified, never guessed)
+                        const ids = (app.match(/\d+/g) || []).map(Number).filter(n => n > 0 && n < 1e9).slice(0, 3);
+                        for (const id of ids) {
+                            const cand = await db.getLeadById(String(id));
+                            if (cand && db.loanAppNoForLead(cand) === app) { lead = cand; break; }
+                        }
+                    }
+                } catch (e) { console.error('lead lookup failed', e); }
+                if (lead) {
+                    const appNo = app || db.loanAppNoForLead(lead);
+                    if (lp && !app && await loadReportFromCloud(appNo)) {   // ?lead= and a report already exists: resume it
+                        if (!state.data.__leadId) state.data.__leadId = lead.id;
+                        adLeadCache = lead;
+                        return;
+                    }
+                    adApplyLead(lead, appNo);
+                    toast('Lead #' + lead.id + ' details filled in');
+                }
+            }
+            await adFillOfficer();
+        }
 
         // =============================================================
         // AI AUTO DRAFT  (calls the `ai-draft` Supabase Edge Function)
@@ -2744,6 +2858,32 @@
             return out;
         }
 
+        // Extra context straight from the lead (declared loan type, amount, employment, income).
+        // Personal contact details are never sent.
+        async function adLeadContext() {
+            try {
+                const id = state.data.__leadId;
+                let lead = adLeadCache;
+                if ((!lead || String(lead.id) !== String(id)) && id && window.SolitaireDB) {
+                    lead = await window.SolitaireDB.getLeadById(String(id));
+                }
+                if (!lead) return null;
+                adLeadCache = lead;
+                const b = lead.borrower || {}, p = lead.property || {};
+                const ctx = {};
+                const put = (k, v) => { if (v !== undefined && v !== null && v !== '') ctx[k] = v; };
+                put('Loan type applied', lead.loan_type);
+                put('Requested loan amount (₹)', lead.loan_amount);
+                put('Applicant employment (declared)', b.employment);
+                if (lead.loan_type !== 'Business Loan') put('Declared monthly income (₹)', b.income);
+                put('Lender / institution', lead.institution_name);
+                put('Property type (declared)', p.type);
+                put('Property sub-type (declared)', p.subType);
+                put('Property city', p.city);
+                return Object.keys(ctx).length ? ctx : null;
+            } catch (e) { return null; }
+        }
+
         async function autoDraft() {
             if (_adBusy) return;
             if (isReadOnly()) { toast('This report is locked'); return; }
@@ -2759,15 +2899,19 @@
             try {
                 const existing = {};
                 AUTODRAFT.targets.forEach(k => { if ((state.data[k] || '').toString().trim()) existing[k] = state.data[k]; });
+                const payload = adBuildPayload();
+                const leadCtx = await adLeadContext();
+                if (leadCtx) payload['Application details (from lead)'] = leadCtx;
                 const call = sb.functions.invoke('ai-draft', {
                     body: {
                         reportType: AUTODRAFT.reportType,
-                        payload: adBuildPayload(),
+                        leadId: state.data.__leadId || null,
+                        payload: payload,
                         existing: existing,
                         targets: AUTODRAFT.targets
                     }
                 });
-                const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Timed out — please try again')), 60000));
+                const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Timed out — please try again')), 90000));
                 const { data, error } = await Promise.race([call, timeout]);
                 if (error) {
                     let msg = error.message;
@@ -2775,10 +2919,10 @@
                     throw new Error(msg);
                 }
                 if (!data || !data.drafts || !Object.keys(data.drafts).length) throw new Error('AI returned no draft');
-                adShowModal(data.drafts, data.warnings || []);
+                adShowModal(data.drafts, data.warnings || [], data.meta || {});
             } catch (err) {
                 console.error('Auto draft error:', err);
-                adToast('Auto draft failed: ' + err.message);
+                adToast('Auto draft failed: ' + err.message, 8000);
             } finally {
                 _adBusy = false;
                 renderActionBar();
@@ -2790,7 +2934,7 @@
             if (o) o.remove();
         }
 
-        function adShowModal(drafts, warnings) {
+        function adShowModal(drafts, warnings, meta) {
             adCloseModal();
             const labels = {};
             schema.forEach(s => (s.fields || []).forEach(f => { labels[f.key] = f.label; }));
@@ -2827,7 +2971,8 @@
 
             const foot = document.createElement('div');
             foot.className = 'ad-foot';
-            foot.textContent = 'AI-written draft. You are responsible for the content — verify every fact against the documents before submitting.';
+            foot.textContent = 'AI-written draft' + (meta && meta.model ? ' (' + meta.model + ')' : '') +
+                '. You are responsible for the content — verify every fact against the documents before submitting.';
             box.appendChild(foot);
 
             const acts = document.createElement('div');
